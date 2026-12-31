@@ -64,3 +64,32 @@ jobs:
         env:
           RUSTDOCFLAGS: "-D warnings"
         run: cargo doc --no-deps
+
+      - name: Package verification
+        if: matrix.toolchain == 'stable'
+        run: |
+          set -euo pipefail
+          broken="$(find . \( -path ./.git -o -path ./target \) -prune -o -xtype l -print)"
+          if [ -n "$broken" ]; then
+            echo "dangling symlink found in repository: $broken" >&2
+            exit 1
+          fi
+          cargo generate-lockfile
+          cargo package --locked
+          metadata="$(cargo metadata --no-deps --format-version 1)"
+          name="$(jq -r '.packages[0].name' <<<"$metadata")"
+          version="$(jq -r '.packages[0].version' <<<"$metadata")"
+          archive="target/package/${name}-${version}.crate"
+          test -f "$archive"
+          entries="$(tar -tzf "$archive")"
+          for file in LICENSE NOTICE; do
+            if ! grep -qx "${name}-${version}/${file}" <<<"$entries"; then
+              echo "package archive is missing ${file}" >&2
+              exit 1
+            fi
+          done
+          listing="$(tar -tvzf "$archive")"
+          if grep -q '^l' <<<"$listing"; then
+            echo "package archive contains symlinks" >&2
+            exit 1
+          fi
