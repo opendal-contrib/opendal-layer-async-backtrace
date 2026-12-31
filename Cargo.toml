@@ -16,6 +16,9 @@
 description = "Community-supported async-backtrace layer for Apache OpenDAL"
 name = "opendal-layer-async-backtrace"
 readme = "README.md"
+categories = ["asynchronous", "development-tools::debugging"]
+documentation = "https://docs.rs/opendal-layer-async-backtrace"
+keywords = ["opendal", "async-backtrace", "backtrace", "layer", "debugging"]
 
 edition = "2024"
 homepage = "https://github.com/opendal-contrib/opendal-layer-async-backtrace"
