@@ -1,21 +1,15 @@
 # Apache OpenDAL™ Async Backtrace Layer
 
+[![CI](https://github.com/opendal-contrib/opendal-layer-async-backtrace/actions/workflows/ci.yml/badge.svg)](https://github.com/opendal-contrib/opendal-layer-async-backtrace/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/opendal-contrib/opendal-layer-async-backtrace/blob/main/LICENSE)
+
+> **Note:** This project is maintained by the Apache OpenDAL™ PMC as a community-supported out-of-tree component under `opendal-contrib`. It is developed and released independently outside the Apache Software Foundation (ASF) release process. Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
+
 `opendal-layer-async-backtrace` records logical stack traces with `async-backtrace`
 for service and reader operations, HTTP request dispatch, and tasks submitted
 through the OpenDAL executor. When a service or reader operation waits on a
 response body, inspect the frame for that operation.
 
-## Use through `opendal`
-
-Applications should normally enable this layer through the `opendal` facade with the
-`layers-async-backtrace` feature:
-
-```shell
-cargo add opendal --features layers-async-backtrace
-```
-
-The layer is available as `opendal::layers::AsyncBacktraceLayer` and can be
-composed with an operator through `opendal::Operator::layer`.
 
 ## Use with `opendal-core`
 
@@ -47,4 +41,4 @@ composing it with an operator.
 
 ## License
 
-Licensed under the Apache License, Version 2.0.
+Licensed under the Apache License, Version 2.0. See [LICENSE](https://github.com/opendal-contrib/opendal-layer-async-backtrace/blob/main/LICENSE) and [NOTICE](https://github.com/opendal-contrib/opendal-layer-async-backtrace/blob/main/NOTICE).

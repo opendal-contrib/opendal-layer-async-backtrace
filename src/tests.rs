@@ -29,37 +29,26 @@ use super::*;
 
 struct SuspendingTransport;
 
-struct SuspendingBody {
-    data: Option<Buffer>,
-    yielded: bool,
-}
-
-impl HttpBodyStream for SuspendingBody {
-    fn poll_next(&mut self, cx: &mut Context<'_>) -> Poll<Option<Result<Buffer>>> {
-        if !self.yielded {
-            self.yielded = true;
-            cx.waker().wake_by_ref();
-            return Poll::Pending;
-        }
-        Poll::Ready(self.data.take().map(Ok))
-    }
-}
-
 impl HttpTransport for SuspendingTransport {
     async fn fetch(&self, request: http::Request<Buffer>) -> Result<http::Response<HttpBody>> {
         assert_eq!(request.uri().path(), "/object");
         yield_once().await;
 
-        let data = match *request.method() {
+        let mut data = match *request.method() {
             http::Method::HEAD => None,
             http::Method::GET => Some(Buffer::from("body")),
             _ => panic!("unexpected request method"),
         };
         let size = data.as_ref().map_or(0, Buffer::len) as u64;
-        let stream = SuspendingBody {
-            data,
-            yielded: false,
-        };
+        let mut yielded = false;
+        let stream = futures::stream::poll_fn(move |cx| {
+            if !yielded {
+                yielded = true;
+                cx.waker().wake_by_ref();
+                return Poll::Pending;
+            }
+            Poll::Ready(data.take().map(Ok))
+        });
         Ok(http::Response::builder()
             .header(http::header::CONTENT_LENGTH, "4")
             .body(HttpBody::new(stream, Some(size)))
